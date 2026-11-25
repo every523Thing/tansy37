@@ -12,15 +12,11 @@ from dataclasses import dataclass
 import numpy as np
 from PIL import Image
 
-
-VIEWS = ("30 degrees left", "30 degrees right", "from below", "from above")
 TILE = 512  # the size the weights were fitted at
 SIDE = 64  # crops are compared at this size, so fine detail does not decide the alignment
-OVERLAY_SIDE = 256
 WEIGHTS = {"ncc": 2.322, "pix_err": -0.0567, "aspect_err": -3.1964, "hist_sim": 2.3108, "contrast": 0.084, "fill": 9.7765}
 LUMA = np.array([299, 587, 114], dtype=np.int64)  # thousandths
 BINS = 6
-
 
 @dataclass(frozen=True)
 class Appearance:
@@ -106,35 +102,3 @@ def grid_score(grid: bytes, photo: Appearance) -> float:
     """Mean score of the four views: the same rule of thumb the fit found best for whole duels. Rounded, so a last-bit
     difference in a logarithm cannot change a comparison."""
     return round(sum(view_score(view, photo) for view in view_appearances(grid)) / 4, 6)
-
-
-def feedback(grid: bytes, photo: Appearance) -> tuple[str, bytes]:
-    """Measurements for a rewrite, and an overlay of the photo's outline on the closest view's outline."""
-    views = view_appearances(grid)
-    pairs = [(name, view) for name, view in zip(VIEWS, views, strict=True) if view is not None]
-    if not pairs:
-        return "", b""
-
-    def overlap(view: Appearance) -> float:
-        union = int(np.maximum(view.mask, photo.mask).astype(np.int64).sum())
-        return int(np.minimum(view.mask, photo.mask).astype(np.int64).sum()) / union if union else 0.0
-
-    closest_name, closest = max(pairs, key=lambda pair: round(view_score(pair[1], photo), 6))
-    lines = [
-        f"- width / height of the object: photo {photo.aspect:.2f}; "
-        + ", ".join(f"{name} {view.aspect:.2f}" for name, view in pairs),
-        "- outline overlap with the photo (1.00 = identical): "
-        + ", ".join(f"{name} {overlap(view):.2f}" for name, view in pairs),
-        f"- contrast of the object: photo {photo.contrast:.0f}; "
-        + ", ".join(f"{name} {view.contrast:.0f}" for name, view in pairs),
-        f"- closest view to the photo: {closest_name}; the overlay image compares it with the photo",
-    ]
-    canvas = np.full((SIDE, SIDE, 3), 255, dtype=np.uint8)
-    canvas[photo.mask >= 128] = (224, 64, 64)
-    canvas[closest.mask >= 128] = (64, 96, 224)
-    canvas[(closest.mask >= 128) & (photo.mask >= 128)] = (128, 128, 128)
-    overlay = Image.fromarray(canvas).resize((OVERLAY_SIDE, OVERLAY_SIDE), Image.Resampling.NEAREST)
-    buffer = io.BytesIO()
-    overlay.save(buffer, "PNG")
-    return "\n".join(lines), buffer.getvalue()
-

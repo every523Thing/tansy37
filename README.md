@@ -19,3 +19,7 @@ Create `witness.json` next to `main.py`, with `witness_url` set to `https://witn
 ```sh
 .venv-live/bin/python main.py --prompts prompts.txt --seed PUBLISHED_SEED --wallet-name NAME --wallet-hotkey HOTKEY
 ```
+
+## Third-party code
+
+`miner404/patch.py` and the SEARCH/REPLACE edit format come from kaito0311/3d-gen-sub (MIT License, see `NOTICE.md`).
