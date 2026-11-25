@@ -5,12 +5,12 @@ COLOR = ' In this step, work on color only. Compare each part in the renders wit
 
 ACTIVE_PLAN = StagePlan(
     drafts=(
-        Draft(start='plain', model='gpt-6.1-sol', effort='xhigh'),
-        Draft(start='proportions', model='gpt-6.1-sol', effort='xhigh'),
-        Draft(start='plain', model='gpt-6.1-sol', effort='xhigh'),
-        Draft(start='proportions', model='gpt-6.1-sol', effort='xhigh'),
-        Draft(start='plain', model='gpt-6.1-sol', effort='xhigh'),
-        Draft(start='proportions', model='gpt-6.1-sol', effort='xhigh'),
+        Draft(start='plain', model='gpt-6.1-sol', effort='high'),
+        Draft(start='proportions', model='gpt-6.1-sol', effort='high'),
+        Draft(start='plain', model='gpt-6.1-sol', effort='high'),
+        Draft(start='proportions', model='gpt-6.1-sol', effort='high'),
+        Draft(start='plain', model='gpt-6.1-sol', effort='high'),
+        Draft(start='proportions', model='gpt-6.1-sol', effort='high'),
     ),
     steps=(
         Step(rewrites=(('gpt-6.1-sol', 'xhigh'),), focus=('materials', 'shape'), fallback=('gpt-6.1-sol', 'high'), info=('gate',)),
